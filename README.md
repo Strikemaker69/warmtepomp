@@ -18,6 +18,26 @@ The dashboard, notifications and weekly analysis are in **English, Dutch and Ger
 
 [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-support%20this%20project-FFDD00?logo=buymeacoffee&logoColor=000000)](https://buymeacoffee.com/daanmarcus)
 
+## Screenshots
+
+*Screenshots use example data.*
+
+![Dashboard overview: heating COP with rating, hot water COP, monthly COP, backup heater use, weekly review and current values](docs/screenshots/overview.png)
+
+<p>
+  <img src="docs/screenshots/phone-light.png" alt="Dashboard on a phone in light mode" width="260">
+  &nbsp;
+  <img src="docs/screenshots/phone-dark.png" alt="Dashboard on a phone in dark mode" width="260">
+</p>
+
+**What is a good COP?** Guide values per outside temperature for floor heating, radiators or a mix:
+
+![Guide with COP guide values per outside temperature](docs/screenshots/cop-guide.png)
+
+**Charts:** electricity use, backup heater, COP per day, COP against outside temperature with the normal range, and temperature and power history:
+
+![Charts per day and history](docs/screenshots/charts.png)
+
 ---
 
 ## What it costs
