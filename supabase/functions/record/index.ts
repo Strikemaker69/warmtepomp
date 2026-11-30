@@ -36,10 +36,10 @@ const SUMMARIES: Record<string, string> = {
 };
 
 const QUIET_PRIORITIES = new Set(["status", "info"]);
-const PRIORITY_LABEL: Record<string, { nl: string; de: string }> = {
-  error: { nl: "storing", de: "Störung" },
-  warning: { nl: "waarschuwing", de: "Warnung" },
-  service: { nl: "servicemelding", de: "Wartungsmeldung" },
+const PRIORITY_LABEL: Record<string, { nl: string; de: string; en: string }> = {
+  error: { nl: "storing", de: "Störung", en: "fault" },
+  warning: { nl: "waarschuwing", de: "Warnung", en: "warning" },
+  service: { nl: "servicemelding", de: "Wartungsmeldung", en: "service message" },
 };
 
 type Property = { value: unknown };
@@ -119,12 +119,14 @@ function extractMessages(features: Feature[]): DeviceMessage[] {
 
 async function alertOnChanges(rodStartsBefore: number | null, rodStartsNow: number | null, outside: number | null, messages: DeviceMessage[]) {
   if (rodStartsBefore !== null && rodStartsNow !== null && rodStartsNow > rodStartsBefore) {
-    const temp = outside === null ? "–" : outside.toFixed(1).replace(".", ",");
+    const temp = outside === null ? "–" : outside.toFixed(1);
+    const tempComma = temp.replace(".", ",");
     await notifyAll(
       supabase,
       {
-        nl: { title: "Elektrisch element aangeslagen", body: `Buiten ${temp} °C. Het element verwarmt direct elektrisch (COP 1).` },
-        de: { title: "Heizstab eingeschaltet", body: `Außen ${temp} °C. Der Heizstab heizt direkt elektrisch (COP 1).` },
+        nl: { title: "Elektrisch element aangeslagen", body: `Buiten ${tempComma} °C. Het element verwarmt direct elektrisch (COP 1).` },
+        de: { title: "Heizstab eingeschaltet", body: `Außen ${tempComma} °C. Der Heizstab heizt direkt elektrisch (COP 1).` },
+        en: { title: "Electric heater switched on", body: `Outside ${temp} °C. The backup heater heats directly with electricity (COP 1).` },
       },
       "heating-rod",
     );
@@ -135,13 +137,14 @@ async function alertOnChanges(rodStartsBefore: number | null, rodStartsNow: numb
   if (seen) {
     const fresh = messages.filter((m) => !seen.includes(`${m.code}|${m.timestamp}`) && !QUIET_PRIORITIES.has(m.priority));
     if (fresh.length > 0) {
-      const label = PRIORITY_LABEL[fresh[0]!.priority] ?? { nl: "melding", de: "Meldung" };
+      const label = PRIORITY_LABEL[fresh[0]!.priority] ?? { nl: "melding", de: "Meldung", en: "message" };
       const codes = fresh.map((m) => m.code).join(", ");
       await notifyAll(
         supabase,
         {
           nl: { title: "Melding van de warmtepomp", body: `Nieuwe ${label.nl}: ${codes}` },
           de: { title: "Meldung der Wärmepumpe", body: `Neue ${label.de}: ${codes}` },
+          en: { title: "Heat pump message", body: `New ${label.en}: ${codes}` },
         },
         "device-message",
       );
@@ -243,8 +246,9 @@ Deno.serve(async (req) => {
         await notifyAll(
           supabase,
           {
-            nl: { title: "Warmtepomp niet bereikbaar", body: "Gegevens ophalen mislukt. Mogelijk is het Viessmann-token verlopen: voer yarn relogin uit." },
-            de: { title: "Wärmepumpe nicht erreichbar", body: "Datenabruf fehlgeschlagen. Eventuell ist das Viessmann-Token abgelaufen: yarn relogin ausführen." },
+            nl: { title: "Warmtepomp niet bereikbaar", body: "Gegevens ophalen mislukt. Mogelijk is de ViCare-login verlopen: voer npm run relogin uit." },
+            de: { title: "Wärmepumpe nicht erreichbar", body: "Datenabruf fehlgeschlagen. Eventuell ist die ViCare-Anmeldung abgelaufen: npm run relogin ausführen." },
+            en: { title: "Heat pump unreachable", body: "Collecting data failed. The ViCare login may have expired: run npm run relogin." },
           },
           "recorder-failing",
         );

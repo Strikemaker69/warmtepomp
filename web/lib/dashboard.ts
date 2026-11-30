@@ -1,9 +1,10 @@
+import { copThresholds, DHW_THRESHOLDS, type HeatingType } from "@/lib/cop";
 import { getLang, locale, t, type Key } from "@/lib/i18n";
 
 type Point = [number, number];
 type Row = Record<string, number | string | null>;
 type DeviceMessage = { code: string; timestamp: string; priority: string };
-type WeeklyTips = { period_start: string; period_end: string; nl: string; de: string };
+type WeeklyTips = { period_start: string; period_end: string; nl: string; de: string; en: string | null };
 type Data = {
   latestTs: string | null;
   latest: Record<string, number>;
@@ -41,6 +42,12 @@ function updateFormatters(): void {
 
 let rangeDays = 7;
 let data: Data | null = null;
+let heatingType: HeatingType = "floor";
+
+export function setHeatingType(type: HeatingType): void {
+  heatingType = type;
+  render();
+}
 
 const $ = (id: string): HTMLElement | null => document.getElementById(id);
 const color = (name: string): string => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -132,15 +139,20 @@ function renderSummary(d: Data): void {
   const container = el("summary");
   container.replaceChildren();
 
+  const outside7 = averageOutside(d) ?? latest(d, "heating.sensors.temperature.outside");
+  const thresholds = outside7 === undefined ? undefined : copThresholds(heatingType, outside7);
   const hero = tile(container, t("tile.cop7"), cop7 === undefined ? "–" : fmtCop.format(cop7), [
     t("tile.cop7.sub", { heat: fmt1.format(heat7 ?? 0), power: fmt1.format(power7 ?? 0) }),
     rod7 ? t("tile.rodUsed", { kwh: fmt1.format(rod7) }) : t("tile.rodUnused"),
+    ...(thresholds && outside7 !== undefined
+      ? [t("cop.verdictSub", { good: fmtCop.format(thresholds.good), temp: fmt1.format(outside7), type: t(`heating.${heatingType}`) })]
+      : []),
   ]);
   hero.classList.add("hero");
-  addBadge(hero, verdict(cop7, 4, 3));
+  if (thresholds) addBadge(hero, verdict(cop7, thresholds.good, thresholds.ok));
 
   const dhw = tile(container, t("tile.copDhw"), copDhw7 === undefined ? "–" : fmtCop.format(copDhw7), [t("tile.copDhw.sub")]);
-  addBadge(dhw, verdict(copDhw7, 3, 2.5));
+  addBadge(dhw, verdict(copDhw7, DHW_THRESHOLDS.good, DHW_THRESHOLDS.ok));
 
   tile(container, t("tile.copMonth"), copMonth === undefined ? "–" : fmtCop.format(copMonth), [
     t("tile.copMonth.sub", { heat: fmt1.format(heatMonth ?? 0), power: fmt1.format(powerMonth ?? 0) }),
@@ -152,6 +164,19 @@ function renderSummary(d: Data): void {
   tile(container, t("tile.runtime"), runPerStart === undefined ? "–" : t("tile.runtime.value", { hours: fmt1.format(runPerStart) }), [
     t("tile.runtime.sub", { starts: starts ?? "–", hours: hours ?? "–" }),
   ]);
+}
+
+function completeDays(d: Data): Row[] {
+  const today = new Intl.DateTimeFormat("en-CA").format(new Date());
+  return d.daily.filter((r) => String(r.date) < today);
+}
+
+function averageOutside(d: Data): number | undefined {
+  const temps = completeDays(d)
+    .slice(-7)
+    .map((r) => num(r, "outside"))
+    .filter((v): v is number => v !== null);
+  return temps.length ? temps.reduce((a, b) => a + b, 0) / temps.length : undefined;
 }
 
 function tile(parent: HTMLElement, label: string, value: string, subs: string[]): HTMLElement {
@@ -200,7 +225,8 @@ function renderTips(d: Data): void {
   });
   const text = document.createElement("div");
   text.className = "tips-text";
-  text.textContent = getLang() === "de" ? d.tips.de : d.tips.nl;
+  const lang = getLang();
+  text.textContent = lang === "de" ? d.tips.de : lang === "en" ? (d.tips.en ?? d.tips.nl) : d.tips.nl;
   container.append(period, text);
 }
 
@@ -266,8 +292,7 @@ function parseDate(date: string): Date {
 }
 
 function renderDaily(d: Data): void {
-  const today = new Intl.DateTimeFormat("en-CA").format(new Date());
-  const rows = d.daily.filter((r) => String(r.date) < today);
+  const rows = completeDays(d);
   const labels = rows.map((r) => fmtDay.format(parseDate(String(r.date))));
 
   columnChart(el("chart-daily-power"), labels, [
@@ -312,6 +337,7 @@ function renderDaily(d: Data): void {
 
   scatterChart(
     el("chart-scatter"),
+    (outside) => copThresholds(heatingType, outside),
     rows.flatMap((r) => {
       const x = num(r, "outside");
       const y = num(r, "cop_heating");
@@ -693,18 +719,31 @@ function columnChart(
   });
 }
 
-function scatterChart(container: HTMLElement, points: { x: number; y: number; label: string }[]): void {
+function scatterChart(
+  container: HTMLElement,
+  band: (outside: number) => { good: number; ok: number },
+  points: { x: number; y: number; label: string }[],
+): void {
   container.replaceChildren();
   if (points.length < 2) {
     empty(container, t("empty.scatter"));
     return;
   }
+  const c = color("--series-1");
+  const bandColor = color("--band");
+  const type = t(`heating.${heatingType}`);
+  legend(container, [
+    { name: t("band.days"), color: c },
+    { name: t("band.normal", { type }), color: bandColor },
+  ], true);
   const height = 230;
   const { svg, innerW, innerH } = createFrame(container, height);
   const xTicks = niceTicks(Math.min(...points.map((p) => p.x)), Math.max(...points.map((p) => p.x)));
-  const yTicks = niceTicks(Math.min(...points.map((p) => p.y)), Math.max(...points.map((p) => p.y)));
   const x0 = xTicks[0] as number;
   const x1 = xTicks[xTicks.length - 1] as number;
+  const bandEdges = [band(x0), band(x1)];
+  const ys = [...points.map((p) => p.y), ...bandEdges.flatMap((b) => [b.good, b.ok])];
+  const yTicks = niceTicks(Math.min(...ys), Math.max(...ys));
   const y0 = yTicks[0] as number;
   const y1 = yTicks[yTicks.length - 1] as number;
   const x = (v: number) => MARGIN.left + ((v - x0) / (x1 - x0)) * innerW;
@@ -712,8 +751,18 @@ function scatterChart(container: HTMLElement, points: { x: number; y: number; la
   yAxis(svg, yTicks, y, innerW);
   for (const t of xTicks) xLabel(svg, x(t), `${fmt1.format(t)}°`, height);
 
+  const steps = 24;
+  const samples = Array.from({ length: steps + 1 }, (_, i) => x0 + ((x1 - x0) * i) / steps);
+  const upper = samples.map((v) => `${x(v).toFixed(1)},${y(band(v).good).toFixed(1)}`);
+  const lower = samples.map((v) => `${x(v).toFixed(1)},${y(band(v).ok).toFixed(1)}`).reverse();
+  svgEl("polygon", { points: [...upper, ...lower].join(" "), fill: bandColor }, svg);
+  const right = band(x1);
+  const goodLabel = svgEl("text", { x: MARGIN.left + innerW - 4, y: y(right.good) - 6, "text-anchor": "end", class: "direct" }, svg);
+  goodLabel.textContent = `${t("band.good")} ↑`;
+  const lowLabel = svgEl("text", { x: MARGIN.left + innerW - 4, y: y(right.ok) + 14, "text-anchor": "end", class: "direct" }, svg);
+  lowLabel.textContent = `${t("band.low")} ↓`;
+
   const tip = tooltip(container);
-  const c = color("--series-1");
   for (const p of points) {
     svgEl("circle", { cx: x(p.x), cy: y(p.y), r: 4, fill: c, stroke: color("--surface-1"), "stroke-width": 2 }, svg);
     const hit = svgEl("circle", { cx: x(p.x), cy: y(p.y), r: 10, fill: "transparent" }, svg);
@@ -721,6 +770,7 @@ function scatterChart(container: HTMLElement, points: { x: number; y: number; la
       tip.show(p.label, [
         { label: t("tip.outsideAvg"), value: `${fmt1.format(p.x)} °C` },
         { label: "COP", value: fmtCop.format(p.y) },
+        { label: t("tip.normalRange"), value: `${fmtCop.format(band(p.x).ok)} – ${fmtCop.format(band(p.x).good)}` },
       ], x(p.x), y(p.y)),
     );
     hit.addEventListener("pointerleave", (event) => event.pointerType === "mouse" && tip.hide());

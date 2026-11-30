@@ -284,7 +284,7 @@
 
       "template": {
         "magic_link": {
-          "subject": "Inlogcode / Anmeldecode Warmtepomp",
+          "subject": "Heat pump login code / Inlogcode / Anmeldecode",
           "content_path": "./supabase/templates/magic_link.html"
         }
       },

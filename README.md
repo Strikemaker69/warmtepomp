@@ -5,11 +5,12 @@ A free, private dashboard for your Viessmann heat pump. It shows how efficiently
 - **Collects data in the cloud every 10 minutes**, so history keeps growing even when your computer is off.
 - **Works on your phone as an app** (add it to your home screen).
 - **Sends push notifications** when the electric heater switches on, when the heat pump reports a fault, or when data collection stops.
+- **Tells you whether the COP is good**, taking the outside temperature and your type of heating into account.
 - **Optional weekly analysis** with practical tips for your ViCare settings, written by AI (Claude).
 - **Read-only:** it never changes anything on your heat pump. You keep using the ViCare app for that.
 - **Your data stays yours:** it lives in your own Supabase database. Nobody else, including the author of this project, can see it.
 
-The dashboard is in **Dutch and German** (switch with the NL/DE button).
+The dashboard, notifications and weekly analysis are in **English, Dutch and German** (switch with the NL/DE/EN button). A built-in guide explains what a good COP is for your outside temperature, with floor heating, radiators or a mix of both.
 
 > This is a community project. It is not made by, affiliated with, or supported by Viessmann.
 
@@ -175,7 +176,8 @@ npm run setup
 3. **On your phone**, add it to your home screen:
    - **iPhone:** open the address in Safari, tap **Share → Add to Home Screen**.
    - **Android:** open it in Chrome, tap **⋮ → Install app** (or "Add to Home screen").
-4. To get notifications, open the app from your home screen and tap **Meldingen aanzetten** / **Mitteilungen aktivieren** in the section **Meldingen** / **Meldungen**. On an iPhone this only works from the home-screen app (iOS 16.4 or newer).
+4. To get notifications, open the app from your home screen and tap **Turn on notifications** in the **Messages** section. On an iPhone this only works from the home-screen app (iOS 16.4 or newer).
+5. Under **Efficiency**, open **What is a good COP?** and choose **Floor heating**, **Radiators** or **Mixed** (both in one house). The rating on the COP tile and the grey band in the chart use this choice.
 
 The first charts fill up after a few hours. Daily totals and COP per day appear from the next day.
 
@@ -210,7 +212,7 @@ The first analysis appears the next Monday. Without a key, the rest of the dashb
 | You get a notification that data collection stopped, or the dashboard shows old data | The ViCare login has expired (rare). Run `npm run relogin` in the project folder and log in again. |
 | No login email arrives | Check your spam folder. On the free Supabase plan, `LOGIN_EMAIL` must be the email of your Supabase account, and only a few emails per hour are sent. Wait and try again. |
 | The login link in the email opens the wrong website | `SITE_URL` in `.env` is empty or wrong. Fix it and run `npm run setup` again. |
-| Dashboard shows "Data ophalen mislukt" / "Daten konnten nicht geladen werden" | Your Supabase project may be paused. Open it on supabase.com and click **Restore**. |
+| Dashboard shows "Could not load data" | Your Supabase project may be paused. Open it on supabase.com and click **Restore**. |
 | Some tiles show "–" | Your heat pump model does not report that value through ViCare. Run `npm run snapshot` to see everything your heat pump reports. |
 | `npm` is not recognized | Node.js is not installed, or the terminal was open during installation. Close the terminal, open a new one and try again. |
 | Port 4200 is in use during the ViCare login | Close other programs that might use it, or restart your computer, and run the command again. |

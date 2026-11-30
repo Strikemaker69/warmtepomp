@@ -1,8 +1,8 @@
-export type Lang = "nl" | "de";
+export type Lang = "nl" | "de" | "en";
 
 const nl = {
   "app.title": "Warmtepomp",
-  "meta.last": "Vitocal 252-A · laatste meting {time}",
+  "meta.last": "Laatste meting {time}",
   "meta.none": "Nog geen metingen",
   "meta.failed": "Data ophalen mislukt",
   "section.efficiency": "Rendement",
@@ -56,7 +56,7 @@ const nl = {
   "chart.cop.title": "COP per dag",
   "chart.cop.note": "Geleverde warmte ÷ stroomverbruik compressor",
   "chart.scatter.title": "COP verwarming tegen buitentemperatuur",
-  "chart.scatter.note": "Elke stip is een dag. Hoe kouder, hoe lager de COP; punten onder de wolk zijn dagen om uit te zoeken.",
+  "chart.scatter.note": "Elke stip is een dag. De grijze band is wat normaal is bij die buitentemperatuur: stippen erboven zijn goed, stippen eronder het uitzoeken waard.",
   "chart.temps.title": "Temperaturen",
   "chart.power.title": "Vermogen",
   "chart.power.note": "kW; de afstand tussen de lijnen is de gratis warmte uit de buitenlucht",
@@ -105,13 +105,33 @@ const nl = {
   "login.checking": "Controleren…",
   "login.linkHint": "Op een computer kun je ook op de link in de mail klikken.",
   "login.failed": "Inloggen lukte niet: {message}",
+  "cop.title": "Wat is een goede COP?",
+  "cop.intro": "De COP is de geleverde warmte gedeeld door de stroom die de warmtepomp gebruikt. Een COP van 4 betekent 4 kWh warmte uit 1 kWh stroom; de rest komt gratis uit de buitenlucht. Hoe kouder het buiten is en hoe warmer het water moet worden, hoe lager de COP. Een lagere COP op een vriesdag is dus normaal.",
+  "cop.field": "Ter vergelijking: in een praktijktest van Fraunhofer ISE haalden lucht-waterwarmtepompen over een heel jaar gemiddeld {floor} met vloerverwarming en {radiators} met radiatoren.",
+  "cop.typeLabel": "Verwarming via",
+  "heating.floor": "Vloerverwarming",
+  "heating.radiators": "Radiatoren",
+  "heating.mixed": "Gemengd",
+  "cop.mixedNote": "Gemengd: vloerverwarming en radiatoren in één huis. De richtwaarden liggen tussen die van beide in; hoe meer radiatoren, hoe dichter bij de radiatorwaarden.",
+  "cop.th.outside": "Buiten gem.",
+  "cop.th.low": "Laag",
+  "cop.th.normal": "Normaal",
+  "cop.th.good": "Goed",
+  "cop.dhw": "Warm water: 2,5 tot 3 is normaal, vanaf 3 is goed. Water opwarmen tot 50 °C kost meer moeite dan vloerverwarming op 30 °C.",
+  "cop.note": "Richtwaarden per dag voor verwarming, afgeleid van praktijkmetingen en typische fabriekswaarden. Een grove indicatie, geen harde norm. Het oordeel bij de COP-tegel en de grijze band in de grafiek gebruiken dezelfde waarden.",
+  "cop.verdictSub": "Goed vanaf {good} bij gemiddeld {temp} °C buiten ({type})",
+  "band.normal": "Normaal bereik ({type})",
+  "band.days": "Dagen",
+  "band.good": "goed",
+  "band.low": "laag",
+  "tip.normalRange": "Normaal",
 };
 
 export type Key = keyof typeof nl;
 
 const de: Record<Key, string> = {
   "app.title": "Wärmepumpe",
-  "meta.last": "Vitocal 252-A · letzte Messung {time}",
+  "meta.last": "Letzte Messung {time}",
   "meta.none": "Noch keine Messungen",
   "meta.failed": "Daten konnten nicht geladen werden",
   "section.efficiency": "Effizienz",
@@ -165,7 +185,7 @@ const de: Record<Key, string> = {
   "chart.cop.title": "COP pro Tag",
   "chart.cop.note": "Abgegebene Wärme ÷ Stromverbrauch Verdichter",
   "chart.scatter.title": "COP Heizung nach Außentemperatur",
-  "chart.scatter.note": "Jeder Punkt ist ein Tag. Je kälter, desto niedriger der COP; Punkte unterhalb der Wolke sind Tage, die einen Blick wert sind.",
+  "chart.scatter.note": "Jeder Punkt ist ein Tag. Das graue Band zeigt, was bei dieser Außentemperatur normal ist: Punkte darüber sind gut, Punkte darunter einen Blick wert.",
   "chart.temps.title": "Temperaturen",
   "chart.power.title": "Leistung",
   "chart.power.note": "kW; der Abstand zwischen den Linien ist die kostenlose Wärme aus der Außenluft",
@@ -214,9 +234,156 @@ const de: Record<Key, string> = {
   "login.checking": "Prüfen…",
   "login.linkHint": "Am Computer kannst du auch auf den Link in der E-Mail klicken.",
   "login.failed": "Anmeldung fehlgeschlagen: {message}",
+  "cop.title": "Was ist ein guter COP?",
+  "cop.intro": "Der COP ist die gelieferte Wärme geteilt durch den Strom, den die Wärmepumpe verbraucht. Ein COP von 4 heißt 4 kWh Wärme aus 1 kWh Strom; der Rest kommt kostenlos aus der Außenluft. Je kälter es draußen ist und je wärmer das Wasser werden muss, desto niedriger der COP. Ein niedrigerer COP an einem Frosttag ist also normal.",
+  "cop.field": "Zum Vergleich: In einem Feldtest des Fraunhofer ISE erreichten Luft-Wasser-Wärmepumpen übers ganze Jahr im Schnitt {floor} mit Fußbodenheizung und {radiators} mit Heizkörpern.",
+  "cop.typeLabel": "Heizung über",
+  "heating.floor": "Fußbodenheizung",
+  "heating.radiators": "Heizkörper",
+  "heating.mixed": "Gemischt",
+  "cop.mixedNote": "Gemischt: Fußbodenheizung und Heizkörper in einem Haus. Die Richtwerte liegen zwischen beiden; je mehr Heizkörper, desto näher an den Heizkörperwerten.",
+  "cop.th.outside": "Außen Ø",
+  "cop.th.low": "Niedrig",
+  "cop.th.normal": "Normal",
+  "cop.th.good": "Gut",
+  "cop.dhw": "Warmwasser: 2,5 bis 3 ist normal, ab 3 ist gut. Wasser auf 50 °C zu erwärmen ist aufwendiger als eine Fußbodenheizung mit 30 °C.",
+  "cop.note": "Richtwerte pro Tag fürs Heizen, abgeleitet aus Praxismessungen und typischen Herstellerwerten. Eine grobe Orientierung, keine feste Norm. Die Bewertung bei der COP-Kachel und das graue Band im Diagramm nutzen dieselben Werte.",
+  "cop.verdictSub": "Gut ab {good} bei durchschnittlich {temp} °C außen ({type})",
+  "band.normal": "Normaler Bereich ({type})",
+  "band.days": "Tage",
+  "band.good": "gut",
+  "band.low": "niedrig",
+  "tip.normalRange": "Normal",
 };
 
-const dictionaries: Record<Lang, Record<Key, string>> = { nl, de };
+const en: Record<Key, string> = {
+  "app.title": "Heat pump",
+  "meta.last": "Last reading {time}",
+  "meta.none": "No readings yet",
+  "meta.failed": "Could not load data",
+  "section.efficiency": "Efficiency",
+  "section.tips": "Weekly review",
+  "section.now": "Now",
+  "section.messages": "Messages",
+  "section.daily": "Per day",
+  "section.history": "History",
+  "section.monthly": "Per month",
+  "verdict.good": "Good",
+  "verdict.ok": "Fair",
+  "verdict.bad": "Low",
+  "tile.cop7": "Heating COP · last 7 days",
+  "tile.cop7.sub": "Heat {heat} kWh · electricity {power} kWh",
+  "tile.rodUsed": "Plus {kwh} kWh from the electric backup heater (COP 1)",
+  "tile.rodUnused": "Electric backup heater not used",
+  "tile.copDhw": "Hot water COP · 7 days",
+  "tile.copDhw.sub": "Target ≥ 3",
+  "tile.copMonth": "COP this month",
+  "tile.copMonth.sub": "{heat} kWh of heat from {power} kWh of electricity",
+  "tile.rodMonth": "Electric backup heater this month",
+  "tile.rodMonth.sub1": "Ideally as close to 0 as possible",
+  "tile.rodMonth.sub2": "Switched on {starts} times since installation, {hours} hours in total",
+  "tile.runtime": "Run time per compressor start",
+  "tile.runtime.value": "{hours} h",
+  "tile.runtime.sub": "{starts} starts in {hours} hours; longer is better",
+  "now.outside": "Outside",
+  "now.supply": "Flow",
+  "now.return": "Return",
+  "now.dhw": "Hot water",
+  "now.power": "Electricity",
+  "now.heat": "Heat",
+  "now.cop": "COP now",
+  "now.compressor": "Compressor",
+  "unit.rps": "rps",
+  "series.heating": "Heating",
+  "series.dhw": "Hot water",
+  "series.rod": "Electric heater",
+  "series.rodHeating": "For heating",
+  "series.rodDhw": "For hot water",
+  "series.supply": "Flow",
+  "series.outside": "Outside",
+  "series.heatOut": "Heat delivered",
+  "series.powerIn": "Electricity used",
+  "chart.dailyPower.title": "Electricity use per day",
+  "chart.dailyPower.note": "kWh per full day, including the electric backup heater",
+  "chart.rod.title": "Electric backup heater per day",
+  "chart.rod.note": "kWh of direct electric heating (COP 1); the less, the better",
+  "chart.rod.none": "The backup heater did not switch on in this period. That is how it should be.",
+  "chart.tableHint": "Tap or hover over the chart for values; the tables at the bottom contain the same numbers.",
+  "chart.cop.title": "COP per day",
+  "chart.cop.note": "Heat delivered ÷ compressor electricity use",
+  "chart.scatter.title": "Heating COP versus outside temperature",
+  "chart.scatter.note": "Each dot is a day. The grey band is what is normal at that outside temperature: dots above it are good, dots below it are worth a closer look.",
+  "chart.temps.title": "Temperatures",
+  "chart.power.title": "Power",
+  "chart.power.note": "kW; the gap between the lines is the free heat taken from the outside air",
+  "range.1": "24 hours",
+  "range.7": "7 days",
+  "range.30": "30 days",
+  "range.365": "1 year",
+  "empty.few": "Not enough readings yet. This fills up by itself as more data comes in.",
+  "empty.daily": "No daily data yet. After the first full day a bar per day appears here.",
+  "empty.scatter": "Appears after a few full days of readings.",
+  "empty.table": "No data yet",
+  "tip.total": "Total",
+  "tip.outsideAvg": "Outside avg.",
+  "table.month": "Month",
+  "table.day": "Day",
+  "table.outside": "Outside °C",
+  "table.heatH": "Heat htg",
+  "table.powerH": "Elec. htg",
+  "table.copH": "COP htg",
+  "table.heatD": "Heat hw",
+  "table.powerD": "Elec. hw",
+  "table.copD": "COP hw",
+  "table.rod": "Heater",
+  "table.dailyToggle": "Table per day",
+  "msg.none": "No messages",
+  "msg.note": "Viessmann only passes on codes, without a description. Status (S.) and info (I.) messages are normal; for a fault, warning or service message you also get a push notification.",
+  "msg.priority.error": "Fault",
+  "msg.priority.warning": "Warning",
+  "msg.priority.service": "Service",
+  "msg.priority.status": "Status",
+  "msg.priority.info": "Info",
+  "push.enable": "Turn on notifications",
+  "push.enabled": "Notifications are on for this device.",
+  "push.disable": "Turn off",
+  "push.unsupported": "Push notifications do not work here. On an iPhone: add the app to your home screen first and open it from there.",
+  "push.denied": "Notifications are blocked in the settings of your phone or browser.",
+  "push.explain": "You get a notification when the electric backup heater switches on, when there is a fault, and for the weekly review.",
+  "push.failed": "Turning on failed: {message}",
+  "tips.none": "No weekly review yet. The first one appears on Monday morning.",
+  "tips.period": "Week {from} – {to}",
+  "login.email": "Email address",
+  "login.send": "Send login code",
+  "login.sending": "Sending…",
+  "login.codeLabel": "Code from the email to {email}",
+  "login.submit": "Log in",
+  "login.checking": "Checking…",
+  "login.linkHint": "On a computer you can also click the link in the email.",
+  "login.failed": "Login failed: {message}",
+  "cop.title": "What is a good COP?",
+  "cop.intro": "The COP is the heat delivered divided by the electricity the heat pump uses. A COP of 4 means 4 kWh of heat from 1 kWh of electricity; the rest comes free from the outside air. The colder it is outside and the warmer the water has to get, the lower the COP. A lower COP on a freezing day is normal.",
+  "cop.field": "For comparison: in a field test by Fraunhofer ISE, air-to-water heat pumps averaged {floor} over a full year with floor heating and {radiators} with radiators.",
+  "cop.typeLabel": "Heating through",
+  "heating.floor": "Floor heating",
+  "heating.radiators": "Radiators",
+  "heating.mixed": "Mixed",
+  "cop.mixedNote": "Mixed: floor heating and radiators in one house. The guide values sit between the two; the more radiators, the closer to the radiator values.",
+  "cop.th.outside": "Outside avg.",
+  "cop.th.low": "Low",
+  "cop.th.normal": "Normal",
+  "cop.th.good": "Good",
+  "cop.dhw": "Hot water: 2.5 to 3 is normal, 3 and above is good. Heating water to 50 °C takes more effort than floor heating at 30 °C.",
+  "cop.note": "Daily guide values for heating, based on field measurements and typical datasheet values. A rough guide, not a strict standard. The rating on the COP tile and the grey band in the chart use the same values.",
+  "cop.verdictSub": "Good from {good} at an average of {temp} °C outside ({type})",
+  "band.normal": "Normal range ({type})",
+  "band.days": "Days",
+  "band.good": "good",
+  "band.low": "low",
+  "tip.normalRange": "Normal",
+};
+
+const dictionaries: Record<Lang, Record<Key, string>> = { nl, de, en };
 const STORAGE_KEY = "lang";
 
 let current: Lang = "nl";
@@ -224,11 +391,12 @@ let current: Lang = "nl";
 export function detectLang(): Lang {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored === "nl" || stored === "de") return stored;
+    if (stored === "nl" || stored === "de" || stored === "en") return stored;
   } catch {
     // Storage unavailable; fall back to the browser language.
   }
-  return navigator.language.toLowerCase().startsWith("de") ? "de" : "nl";
+  const browser = navigator.language.toLowerCase();
+  return browser.startsWith("de") ? "de" : browser.startsWith("nl") ? "nl" : "en";
 }
 
 export function setLang(lang: Lang): void {
@@ -245,8 +413,8 @@ export function getLang(): Lang {
   return current;
 }
 
-export function locale(): string {
-  return current === "de" ? "de-AT" : "nl-NL";
+export function locale(lang: Lang = current): string {
+  return lang === "de" ? "de-AT" : lang === "en" ? "en-GB" : "nl-NL";
 }
 
 export function t(key: Key, vars: Record<string, string | number> = {}, lang: Lang = current): string {

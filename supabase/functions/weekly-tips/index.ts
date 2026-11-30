@@ -21,12 +21,12 @@ Write a short weekly review with concrete, practical tips about settings they ca
 - Never suggest disabling legionella/hygiene protection, frost protection, or anything that needs an installer password; say "ask your installer" for those.
 - Clearly separate observations (facts from the data) from suggestions. Note when data is incomplete (e.g. first days of logging, counters that look inconsistent).
 - Plain text with short paragraphs and "- " bullets, no markdown headings, at most about 200 words per language.
-- Write the same content twice: in Dutch ("nl") and in German ("de"). Use "jullie"/"ihr" (informal plural).`;
+- Write the same content three times: in Dutch ("nl"), German ("de") and English ("en"). Use "jullie"/"ihr"/"you" (informal).`;
 
 const OUTPUT_SCHEMA = {
   type: "object",
-  properties: { nl: { type: "string" }, de: { type: "string" } },
-  required: ["nl", "de"],
+  properties: { nl: { type: "string" }, de: { type: "string" }, en: { type: "string" } },
+  required: ["nl", "de", "en"],
   additionalProperties: false,
 };
 
@@ -86,7 +86,7 @@ async function collectData() {
   };
 }
 
-async function generateTips(): Promise<{ nl: string; de: string }> {
+async function generateTips(): Promise<{ nl: string; de: string; en: string }> {
   const data = await collectData();
   const response = await anthropic.beta.messages.create({
     model: "claude-sonnet-5-5",
@@ -105,7 +105,7 @@ async function generateTips(): Promise<{ nl: string; de: string }> {
   if (response.stop_reason === "refusal") throw new Error(`Model refused: ${response.stop_details?.category ?? "unknown"}`);
   if (response.stop_reason === "max_tokens") throw new Error("Response truncated");
   const text = response.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");
-  const parsed = JSON.parse(text) as { nl: string; de: string };
+  const parsed = JSON.parse(text) as { nl: string; de: string; en: string };
   return parsed;
 }
 
@@ -122,6 +122,7 @@ Deno.serve(async (req) => {
       period_end: end.toISOString().slice(0, 10),
       nl: tips.nl,
       de: tips.de,
+      en: tips.en,
     });
     if (error) throw error;
     await notifyAll(
@@ -129,6 +130,7 @@ Deno.serve(async (req) => {
       {
         nl: { title: "Weekanalyse warmtepomp", body: tips.nl.split("\n")[0]!.slice(0, 160) },
         de: { title: "Wochenanalyse Wärmepumpe", body: tips.de.split("\n")[0]!.slice(0, 160) },
+        en: { title: "Weekly heat pump review", body: tips.en.split("\n")[0]!.slice(0, 160) },
       },
       "weekly-tips",
     );

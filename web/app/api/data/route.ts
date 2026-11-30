@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
     supabase.rpc("measurement_series", { since, bucket_seconds: bucketSeconds }),
     supabase
       .from("weekly_tips")
-      .select("period_start, period_end, nl, de")
+      .select("period_start, period_end, nl, de, en")
       .order("created_at", { ascending: false })
       .limit(1)
       .maybeSingle(),

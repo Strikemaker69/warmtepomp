@@ -8,7 +8,7 @@ webpush.setVapidDetails(
 );
 
 type Text = { title: string; body: string };
-export type LocalizedNotification = { nl: Text; de: Text };
+export type LocalizedNotification = { nl: Text; de: Text; en: Text };
 
 type Subscription = { endpoint: string; p256dh: string; auth: string; lang: string };
 
@@ -17,7 +17,7 @@ export async function notifyAll(supabase: SupabaseClient, notification: Localize
   if (error) throw error;
   await Promise.all(
     ((data ?? []) as Subscription[]).map(async (s) => {
-      const text = s.lang === "de" ? notification.de : notification.nl;
+      const text = s.lang === "de" ? notification.de : s.lang === "en" ? notification.en : notification.nl;
       try {
         await webpush.sendNotification(
           { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },

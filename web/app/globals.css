@@ -21,6 +21,7 @@
   --on-critical: #ffffff;
   --focus: var(--series-1);
   --shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  --band: rgba(11, 11, 11, 0.08);
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -41,6 +42,7 @@
     --on-good: #0b0b0b;
     --critical-text: #f07070;
     --shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+    --band: rgba(255, 255, 255, 0.1);
   }
 }
 * { box-sizing: border-box; }
@@ -137,3 +139,10 @@ details summary { cursor: pointer; color: var(--text-secondary); padding: 12px 0
   font: inherit; font-size: 12px; display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; border: 0;
   background: none; cursor: pointer; color: var(--text-primary); text-decoration: underline; text-underline-offset: 3px;
 }
+
+.cop-guide { margin-top: 12px; }
+.cop-guide summary { margin: -4px 0; color: var(--text-primary); font-weight: 600; }
+.cop-guide p { margin: 10px 0 0; max-width: 72ch; }
+.cop-guide .note { margin-top: 10px; }
+.cop-type { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 14px 0 8px; }
+.cop-guide table { max-width: 560px; }
