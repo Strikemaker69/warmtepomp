@@ -22,6 +22,7 @@ const MEASUREMENTS: Record<string, [feature: string, property: string]> = {
   rod_starts: ["heating.heatingRod.statistics", "starts"],
   rod_hours: ["heating.heatingRod.statistics", "hours"],
   defrosting: ["heating.outdoor.defrosting", "active"],
+  valve: ["heating.secondaryCircuit.valves.fourThreeWay", "current"],
 };
 
 const SUMMARIES: Record<string, string> = {

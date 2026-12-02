@@ -115,18 +115,24 @@ function verdict(cop: number | undefined, good: number, ok: number): [Status, st
 }
 
 function renderSummary(d: Data): void {
-  const heat = "heating.heat.production.summary";
-  const power = "heating.power.consumption.summary";
   const rod = "heating.heatingRod.power.consumption.summary";
 
-  const heat7 = latest(d, `${heat}.heating`, "lastSevenDays");
-  const power7 = latest(d, `${power}.heating`, "lastSevenDays");
+  // ViCare's electricity counters can lag days behind its heat counters, so heat and
+  // electricity come from the measured daily totals instead.
+  const last7 = completeDays(d).slice(-7);
+  const today = localToday();
+  const thisMonth = d.daily.filter((r) => String(r.date).startsWith(today.slice(0, 7)));
+  const total = (rows: Row[], ...keys: string[]): number | undefined =>
+    rows.length ? rows.reduce((s, r) => s + keys.reduce((k, key) => k + (num(r, key) ?? 0), 0), 0) : undefined;
+
+  const heat7 = total(last7, "heat_heating");
+  const power7 = total(last7, "power_heating");
   const rod7 = latest(d, `${rod}.heating`, "lastSevenDays");
   const cop7 = ratio(heat7, power7);
-  const copDhw7 = ratio(latest(d, `${heat}.dhw`, "lastSevenDays"), latest(d, `${power}.dhw`, "lastSevenDays"));
+  const copDhw7 = ratio(total(last7, "heat_dhw"), total(last7, "power_dhw"));
 
-  const heatMonth = sum(latest(d, `${heat}.heating`, "currentMonth"), latest(d, `${heat}.dhw`, "currentMonth"));
-  const powerMonth = sum(latest(d, `${power}.heating`, "currentMonth"), latest(d, `${power}.dhw`, "currentMonth"));
+  const heatMonth = total(thisMonth, "heat_heating", "heat_dhw");
+  const powerMonth = total(thisMonth, "power_heating", "power_dhw");
   const rodMonth = sum(latest(d, `${rod}.heating`, "currentMonth"), latest(d, `${rod}.dhw`, "currentMonth"));
   const copMonth = ratio(heatMonth, powerMonth);
 
@@ -166,8 +172,12 @@ function renderSummary(d: Data): void {
   ]);
 }
 
+function localToday(): string {
+  return new Intl.DateTimeFormat("en-CA").format(new Date());
+}
+
 function completeDays(d: Data): Row[] {
-  const today = new Intl.DateTimeFormat("en-CA").format(new Date());
+  const today = localToday();
   return d.daily.filter((r) => String(r.date) < today);
 }
 
