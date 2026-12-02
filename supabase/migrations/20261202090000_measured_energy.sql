@@ -4,7 +4,7 @@ alter table public.measurements add column valve real;
 
 -- Each sample's power is held until the next sample, capped at 30 minutes so a gap in
 -- collection does not count as running. Samples with the 4/3-way valve on hot water count as
--- hot water; without a valve reading everything counts as heating.
+-- hot water (see 20261202100000_valve_threshold.sql); without a valve reading everything counts as heating.
 create view public.measured_daily with (security_invoker = true) as
 with zone as (
   select coalesce((select s.time_zone from public.latest_snapshot s where s.id = 1), 'Europe/Amsterdam') as name
